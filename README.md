@@ -34,23 +34,6 @@ A RESTful API for a Book Review system built with Node.js, Express.js, and Postg
 npm install
 ```
 
-2. Set up PostgreSQL database:
-
-```bash
-# Connect to PostgreSQL as superuser
-psql -U postgres
-
-# Create the database
-CREATE DATABASE book_review_api;
-
-# Create a user (optional, but recommended)
-CREATE USER book_user WITH PASSWORD 'your_password';
-GRANT ALL PRIVILEGES ON DATABASE book_review_api TO book_user;
-
-# Exit PostgreSQL
-\q
-```
-
 3. Set up environment variables:
 
    - Create `.env` file and update with your configurations:
@@ -289,38 +272,13 @@ The API returns consistent error responses:
 - Rating: Integer between 1-5, required
 - Comment: Maximum 500 characters, required
 
-## Features
-
-### Automatic Rating Calculation
-
-- Average ratings are automatically calculated when reviews are added, updated, or deleted
-- Ratings are rounded to 1 decimal place
-- Total review count is maintained for each book
-
-### Search Functionality
-
-- Case-insensitive partial matching on book titles and authors
-- Results are sorted by relevance and creation date
-
-### Pagination
-
-- All list endpoints support pagination
-- Consistent pagination response format with metadata
-
-### Security Features
-
-- Passwords are hashed using bcryptjs
-- JWT tokens for stateless authentication
-- Input validation on all endpoints
-- MongoDB injection protection through Mongoose
-
 ## Development
 
 ### Project Structure
 
 ```
 ├── server.js              # Main application file
-├── models/               # Database models
+├── repositories/          # Database queries for required action
 │   ├── User.js
 │   ├── Book.js
 │   └── Review.js
@@ -340,37 +298,5 @@ The API returns consistent error responses:
 
 ### Available Scripts
 
-- `npm start`: Start the server in production mode
+- `npm run start`: Start the server in production mode
 - `npm run dev`: Start the server in development mode with nodemon
-
-## Testing
-
-You can test the API using tools like:
-
-- Postman
-- Insomnia
-- cURL
-- Thunder Client (VS Code extension)
-
-### Example Test Flow
-
-1. Register a new user
-2. Login to get JWT token
-3. Add a new book using the token
-4. Get all books to see your added book
-5. Submit a review for the book
-6. Search for books
-7. Update your review
-8. Get book details to see the updated average rating
-
-## Contributing
-
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Add tests if applicable
-5. Submit a pull request
-
-## License
-
-This project is licensed under the ISC License.
