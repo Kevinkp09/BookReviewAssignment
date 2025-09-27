@@ -48,7 +48,7 @@ npm install
 npm run dev
 
 # Production mode
-npm start
+npm run start
 ```
 
 The server will start on `http://localhost:3000`
@@ -175,6 +175,65 @@ GET /api/search?q=gatsby&page=1&limit=10
 - `page`: Page number (default: 1)
 - `limit`: Items per page (default: 10)
 
+## Database Schema
+
+The application uses PostgreSQL with the following schema structure:
+
+### Users Table
+
+| Column     | Type         | Constraints                    | Description                    |
+|------------|--------------|--------------------------------|--------------------------------|
+| id         | SERIAL       | PRIMARY KEY                    | Unique user identifier         |
+| username   | VARCHAR(30)  | UNIQUE, NOT NULL               | User's unique username         |
+| email      | VARCHAR(255) | UNIQUE, NOT NULL               | User's email address           |
+| password   | VARCHAR(255) | NOT NULL                       | Hashed password                |
+| created_at | TIMESTAMP    | DEFAULT CURRENT_TIMESTAMP      | Account creation timestamp     |
+| updated_at | TIMESTAMP    | DEFAULT CURRENT_TIMESTAMP      | Last update timestamp          |
+
+### Books Table
+
+| Column         | Type         | Constraints                    | Description                    |
+|----------------|--------------|--------------------------------|--------------------------------|
+| id             | SERIAL       | PRIMARY KEY                    | Unique book identifier         |
+| title          | VARCHAR(200) | NOT NULL                       | Book title                     |
+| author         | VARCHAR(100) | NOT NULL                       | Book author                    |
+| genre          | VARCHAR(50)  | NOT NULL                       | Book genre                     |
+| description    | TEXT         | NOT NULL                       | Book description               |
+| published_year | INTEGER      | NOT NULL                       | Year of publication            |
+| isbn           | VARCHAR(20)  | UNIQUE, NOT NULL               | ISBN number                    |
+| added_by       | INTEGER      | FOREIGN KEY → users(id)        | User who added the book        |
+| average_rating | DECIMAL(2,1) | DEFAULT 0.0                    | Average rating (0.0 - 5.0)     |
+| total_reviews  | INTEGER      | DEFAULT 0                      | Total number of reviews        |
+| created_at     | TIMESTAMP    | DEFAULT CURRENT_TIMESTAMP      | Book creation timestamp        |
+| updated_at     | TIMESTAMP    | DEFAULT CURRENT_TIMESTAMP      | Last update timestamp          |
+
+### Reviews Table
+
+| Column     | Type         | Constraints                    | Description                    |
+|------------|--------------|--------------------------------|--------------------------------|
+| id         | SERIAL       | PRIMARY KEY                    | Unique review identifier       |
+| book_id    | INTEGER      | FOREIGN KEY → books(id)        | Reference to book being reviewed |
+| user_id    | INTEGER      | FOREIGN KEY → users(id)        | Reference to user who reviewed |
+| rating     | INTEGER      | NOT NULL, CHECK (1-5)          | Rating from 1 to 5             |
+| comment    | TEXT         | NOT NULL                       | Review comment                 |
+| created_at | TIMESTAMP    | DEFAULT CURRENT_TIMESTAMP      | Review creation timestamp      |
+| updated_at | TIMESTAMP    | DEFAULT CURRENT_TIMESTAMP      | Last update timestamp          |
+
+**Unique Constraint:** `(book_id, user_id)` - Each user can only review a book once
+
+### Relationships
+
+- **users** → **books**: One-to-Many (A user can add multiple books)
+- **users** → **reviews**: One-to-Many (A user can write multiple reviews)  
+- **books** → **reviews**: One-to-Many (A book can have multiple reviews)
+
+### Indexes
+
+The following indexes are created for optimal performance:
+
+- Full-text search on book titles and authors
+- Foreign key indexes on reviews table
+- Unique indexes on usernames, emails, and ISBN
 ## Data Models
 
 ### User
